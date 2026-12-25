@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite our paper."
+title: "Language-Model-Based Detection of Genetic Editing in Bacteria"
+type: software
+authors:
+  - family-names: Gabay
+    given-names: Edan
+    affiliation: Tel Aviv University
+  - family-names: Burstein
+    given-names: David
+    affiliation: Tel Aviv University
+repository-code: "https://github.com/burstein-lab/gene-editing-detection"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Gabay
+      given-names: Edan
+    - family-names: Burstein
+      given-names: David
+  title: "Language-Model-Based Detection of Genetic Editing in Bacteria"
+  journal: bioRxiv
+  year: 2026
+  doi: "10.64898/2026.09.17.751846"
