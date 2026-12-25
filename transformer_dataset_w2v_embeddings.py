@@ -3,7 +3,6 @@ from dataset_genetic_editing_detection import GenomicSentenceDataset
 import pandas as pd
 from torch.utils.data import DataLoader, RandomSampler
 
-EMBEDDINGS_MODEL_PATH = "<INSERT_PATH_HERE>"
 
 def custom_collate_fn(batch):
 	samples, labels, contigs, bacteria_names , gene_anots = zip(*batch)

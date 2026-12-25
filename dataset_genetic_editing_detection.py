@@ -1,10 +1,27 @@
+import os
 import numpy as np
 import torch
 from torch.utils.data import Dataset
 from genomic_embeddings import Embeddings
 import pandas as pd
 
-EMBEDDINGS_MODEL_PATH = "<INSERT_PATH_HERE>"
+EMBEDDINGS_MODEL_PATH = None
+
+
+def resolve_embeddings_model_path(model_path=None):
+    """Resolve the externally configured embeddings path."""
+    if model_path is None:
+        model_path = (
+            os.environ.get("GENE_EMBEDDINGS_PATH")
+            or EMBEDDINGS_MODEL_PATH
+        )
+
+    if not model_path:
+        raise ValueError(
+            "The embeddings path has not been configured."
+        )
+
+    return model_path
 
 
 def get_embeddings(word, gene_embeddings):
@@ -13,8 +30,8 @@ def get_embeddings(word, gene_embeddings):
 	else:
 		return np.append(gene_embeddings.wv[word], 0)
 
-def get_embeddings_for_all_words(df, model_path=EMBEDDINGS_MODEL_PATH):
-	gene_embeddings = Embeddings.load_embeddings(model_path)
+def get_embeddings_for_all_words(df, model_path=None):
+	gene_embeddings = Embeddings.load_embeddings(resolve_embeddings_model_path(model_path))
 	df_result = df.copy()
 
 	if "bacteria_name" in df.columns:
@@ -43,7 +60,7 @@ def sum_col_strings(row):
 
 
 class GenomicSentenceDataset(Dataset):
-	def __init__(self, genomic_df):
+	def __init__(self, genomic_df, embeddings_model_path=None):
 		print("Get contigs and labels:")
 		self.contigs = genomic_df['contig']
 		self.labels = genomic_df['label']
@@ -60,7 +77,7 @@ class GenomicSentenceDataset(Dataset):
 		self.gene_annotations = pd.DataFrame({"gene_annotations": self.genes.apply(sum_col_strings, axis=1) })
 
 		print("Get embeddings:")
-		self.embeddings = Embeddings.load_embeddings(EMBEDDINGS_MODEL_PATH)
+		self.embeddings = Embeddings.load_embeddings(resolve_embeddings_model_path(embeddings_model_path))
 
 
 
