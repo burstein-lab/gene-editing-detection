@@ -40,7 +40,17 @@ The main dependencies include:
 
 Weights & Biases is not required. Training progress and evaluation metrics are printed to the terminal, and generated figures are saved locally.
 
-A reproducible Conda environment is currently being validated.
+To create the Conda environment, run:
+
+    conda env create -f environment.yml
+    conda activate gene-editing-detection
+
+The environment preserves the main package versions used in the original experiments.
+
+GPU execution requires an NVIDIA GPU and a compatible driver. To check CUDA availability, run:
+
+    python -c "import torch; print(torch.cuda.is_available())"
+
 
 ## Data Availability
 
