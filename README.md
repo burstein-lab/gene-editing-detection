@@ -2,7 +2,7 @@
 
 Code accompanying the preprint **"Language-Model-Based Detection of Genetic Editing in Bacteria"** by Edan Gabay and David Burstein.
 
-[Preprint](https://doi.org/10.64898/2026.09.17.751846) | [Datasets](https://doi.org/10.5281/zenodo.24988250)
+[Preprint](https://doi.org/10.64898/2026.09.17.751846) | [Datasets (Version 2)](https://doi.org/10.5281/zenodo.25632416)
 
 ## Overview
 
@@ -54,9 +54,27 @@ GPU execution requires an NVIDIA GPU and a compatible driver. To check CUDA avai
 
 ## Data Availability
 
-The datasets associated with the preprint are available on [Zenodo](https://doi.org/10.5281/zenodo.24988250).
+The datasets used in this study are available on Zenodo.
 
-Updated evaluation datasets and their associated performance results will be documented following completion of the train-test overlap analysis.
+- [Dataset record (Version 2)](https://zenodo.org/records/25632416)
+- [DOI: 10.5281/zenodo.25632416](https://doi.org/10.5281/zenodo.25632416)
+
+The following files are available in Version 2:
+
+| Dataset | Filename | Number of samples |
+| --- | --- | ---: |
+| Random gene insertion – training | `random_insertion_train.tsv` | 81,953,264 |
+| Random gene insertion – test | `random_insertion_test.tsv` | 73,890 |
+| Malicious gene insertion – training | `malicious_insertion_train.tsv` | 27,264,536 |
+| Malicious gene insertion – test | `malicious_insertion_test.tsv` | 82,696 |
+
+Version 2 retains the original training datasets and includes updated test
+datasets from which exact gene-context overlaps with either training dataset
+were removed. Verification confirmed that no exact train-test gene-context
+overlaps remain.
+
+Version 1 is restricted. Version 2 is the dataset version associated
+with the updated benchmark results.
 
 ## Evaluation
 
@@ -80,6 +98,8 @@ It also generates ROC curves, precision-recall curves, prediction histograms, an
 | `classification_nn_genetic_editing_detection.py` | Fully connected baseline and shared evaluation functions |
 | `genomic_transformer_genetic_editing_detection.py` | Transformer architecture and training pipeline |
 | `genomic_transformer_evaluations_genetic_editing_detection.py` | Transformer evaluation |
+| `environment.yml` | Conda environment specification |
+| `tests/test_imports.py` | Runtime module import tests |
 | `tests/test_source.py` | Source-code validation tests |
 | `CITATION.cff` | Citation metadata |
 
@@ -89,7 +109,7 @@ Run the source-code validation tests using:
 
     python -m unittest discover -s tests -v
 
-These tests verify Python syntax and the absence of W&B imports. They do not require a GPU or research data.
+These tests verify Python syntax, the absence of W&B imports, and successful module imports. They require the installed environment but do not require a GPU or research data.
 
 ## Citation
 
