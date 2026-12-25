@@ -4,14 +4,13 @@ import pandas as pd
 from datetime import datetime
 import os
 from sklearn.metrics import  accuracy_score , precision_score, recall_score, f1_score
-from classification_nn_genetic_editing_detection import plot_evaluation , return_gpu_device
+from classification_nn_genetic_editing_detection import plot_evaluation
 
 EMBEDDING_SIZE = 302
 NUM_MA_HEADS = 2
 DROP_PROB = 0.1
 BLOCK_SIZE = 5
 
-device = return_gpu_device()
 
 def log_evaluations(model, criterion, test_dataloader, device , step , lr="not_specified"):
 	test_acc, test_avg_loss, test_prec, test_rec, test_f1, test_ROC_AUC, test_PR_AUC = evaluate_model(model,
