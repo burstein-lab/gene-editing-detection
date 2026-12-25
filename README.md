@@ -37,7 +37,6 @@ Main dependencies include:
 - scikit-learn
 - matplotlib
 - seaborn
-- Weights & Biases (`wandb`)
 
 The code also requires the pretrained gene embeddings used in the study. Update `EMBEDDINGS_MODEL_PATH` and the relevant input/output paths before running the models.
 
