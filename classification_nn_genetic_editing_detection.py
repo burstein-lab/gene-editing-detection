@@ -12,8 +12,8 @@ import seaborn as sns
 import os
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 
-TRAIN_FP = "<INSERT_HERE>"
-TEST_FP = "<INSERT_HERE>"
+TRAIN_FP = None
+TEST_FP = None
 
 class GenomicFCNN(nn.Module):
     def __init__(self, input_size, hidden_size=1024, num_hidden_layers=5, output_size=1):
@@ -58,6 +58,17 @@ class EarlyStopper:
 
 def load_data(simulation_data_filepath , train_contigs_fp = TRAIN_FP, test_contigs_fp = TEST_FP,
               batch_size=32, num_workers=4):
+    if train_contigs_fp is None:
+        train_contigs_fp = TRAIN_FP
+
+    if test_contigs_fp is None:
+        test_contigs_fp = TEST_FP
+
+    if not train_contigs_fp or not test_contigs_fp:
+        raise ValueError(
+            "Both training and test contig list paths must be provided."
+        )
+
     # Get genomic sentences
     toy_data = pd.read_csv(simulation_data_filepath, sep='\t',
                            index_col=0)
