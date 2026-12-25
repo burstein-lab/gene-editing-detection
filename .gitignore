@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Environments
+.env
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Experiment tracking
+wandb/
+runs/
+logs/
+*.log
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.pickle
+*.joblib
+
+# Datasets
+data/
+datasets/
+*.tsv
+*.parquet
+*.npy
+*.npz
+
+# Keep small repository examples
+!examples/*.tsv
+
+# Generated outputs
+outputs/
+results/
+checkpoints/
+
+# HPC
+slurm-*.out
+*.err
+
+# Operating system
+.DS_Store
+Thumbs.db
