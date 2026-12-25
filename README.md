@@ -52,6 +52,26 @@ GPU execution requires an NVIDIA GPU and a compatible driver. To check CUDA avai
     python -c "import torch; print(torch.cuda.is_available())"
 
 
+## Quick Start
+
+After installing and activating the Conda environment,
+verify the installation using:
+
+    python run.py --check
+
+On a machine with an allocated NVIDIA GPU, the GPU can
+also be required explicitly:
+
+    python run.py --check --require-gpu
+
+## Configuration
+
+External embedding paths are configurable through the
+`GENE_EMBEDDINGS_PATH` environment variable or an explicit path
+argument where supported.
+
+Machine-specific absolute paths should remain outside the source code.
+
 ## Data Availability
 
 The datasets used in this study are available on Zenodo.
@@ -98,8 +118,10 @@ It also generates ROC curves, precision-recall curves, prediction histograms, an
 | `classification_nn_genetic_editing_detection.py` | Fully connected baseline and shared evaluation functions |
 | `genomic_transformer_genetic_editing_detection.py` | Transformer architecture and training pipeline |
 | `genomic_transformer_evaluations_genetic_editing_detection.py` | Transformer evaluation |
+| `run.py` | Software installation verification |
 | `environment.yml` | Conda environment specification |
 | `tests/test_imports.py` | Runtime module import tests |
+| `tests/test_configuration.py` | Path configuration tests |
 | `tests/test_source.py` | Source-code validation tests |
 | `CITATION.cff` | Citation metadata |
 
@@ -109,7 +131,7 @@ Run the source-code validation tests using:
 
     python -m unittest discover -s tests -v
 
-These tests verify Python syntax, the absence of W&B imports, and successful module imports. They require the installed environment but do not require a GPU or research data.
+These tests verify Python syntax, the absence of W&B imports, successful module imports, and path configuration behavior. They require the installed environment but do not require a GPU or research data.
 
 ## Citation
 
