@@ -2,54 +2,51 @@
 
 Code accompanying the preprint **"Language-Model-Based Detection of Genetic Editing in Bacteria"** by Edan Gabay and David Burstein.
 
-This project uses a natural language processing approach to detect artificial gene insertions in bacterial genomes. Instead of treating nucleotides or amino acids as tokens, we represent genes as words and short genomic regions as sentences. The model learns to identify inserted genes based on the unnatural genomic context they create.
+[Preprint](https://doi.org/10.64898/2026.09.17.751846) | [Datasets](https://doi.org/10.5281/zenodo.24988250)
 
-## Model
+## Overview
 
-Each sample consists of a sequence of five consecutive gene-family identifiers.
+This project uses a natural language processing approach to detect artificial gene insertions in bacterial genomes. Instead of treating nucleotides or amino acids as tokens, we represent genes as words and short genomic regions as sentences. The model learns to identify inserted genes based on their unnatural genomic context.
 
-Gene identifiers are represented using pretrained 300-dimensional gene embeddings. An additional feature is used to represent genes without an available embedding.
+## Models
 
 The repository includes two classification models:
 
 - A fully connected neural network used as the baseline model.
 - A transformer-encoder classifier used as the final model.
 
-The transformer model was first trained on simulated random bacterial gene insertions and then fine-tuned on simulated insertions of potentially harmful genes.
+Each sample consists of five consecutive gene-family identifiers, represented using pretrained 300-dimensional gene embeddings. An additional feature is used to represent genes without an available embedding.
 
-## Repository files
+The transformer model was trained in two stages:
 
-- `dataset_genetic_editing_detection.py` – dataset handling and conversion of gene identifiers to embeddings.
-- `transformer_dataset_w2v_embeddings.py` – data loading for the transformer model.
-- `classification_nn_genetic_editing_detection.py` – baseline fully connected neural network and general evaluation functions.
-- `genomic_transformer_genetic_editing_detection.py` – transformer architecture and training pipeline.
-- `genomic_transformer_evaluations_genetic_editing_detection.py` – transformer evaluation and extraction of high-scoring gene sequences.
+1. Pre-training on the random gene insertion simulation.
+2. Fine-tuning on the malicious gene insertion simulation.
 
-## Requirements
+## Installation and Requirements
 
-The code was implemented in Python using PyTorch.
+The original experiments were performed using Python 3.7.16 and PyTorch 1.13.1 with CUDA 11.6.
 
-Main dependencies include:
+The main dependencies include:
 
 - PyTorch
-- pandas
 - NumPy
+- pandas
+- SciPy
 - scikit-learn
 - matplotlib
 - seaborn
+- gensim
+- genomic-embeddings
 
-The code also requires the pretrained gene embeddings used in the study. Update `EMBEDDINGS_MODEL_PATH` and the relevant input/output paths before running the models.
+Weights & Biases is not required. Training progress and evaluation metrics are printed to the terminal, and generated figures are saved locally.
 
-## Training
+A reproducible Conda environment is currently being validated.
 
-The final transformer model uses three transformer-encoder layers with two attention heads.
+## Data Availability
 
-Training was performed in two stages:
+The datasets associated with the preprint are available on [Zenodo](https://doi.org/10.5281/zenodo.24988250).
 
-1. Pre-training on the random gene insertion simulation.
-2. Fine-tuning on the malicious gene insertion simulation, while freezing the transformer-encoder layers.
-
-Training and test datasets are expected as tab-separated files containing five gene identifiers per sample, together with the sample label and contig information.
+Updated evaluation datasets and their associated performance results will be documented following completion of the train-test overlap analysis.
 
 ## Evaluation
 
@@ -59,15 +56,35 @@ The evaluation code reports:
 - Precision
 - Recall
 - F1 score
-- AUROC
-- AUPRC
+- Area under the receiver operating characteristic curve (AUROC)
+- Area under the precision-recall curve (AUPRC)
 
 It also generates ROC curves, precision-recall curves, prediction histograms, and confusion matrices.
 
-The final model achieved an AUROC and AUPRC of up to **0.95** on the simulated malicious gene insertion task.
+## Repository Structure
+
+| File | Description |
+| --- | --- |
+| `dataset_genetic_editing_detection.py` | Dataset handling and gene embedding representations |
+| `transformer_dataset_w2v_embeddings.py` | Transformer data loading |
+| `classification_nn_genetic_editing_detection.py` | Fully connected baseline and shared evaluation functions |
+| `genomic_transformer_genetic_editing_detection.py` | Transformer architecture and training pipeline |
+| `genomic_transformer_evaluations_genetic_editing_detection.py` | Transformer evaluation |
+| `tests/test_source.py` | Source-code validation tests |
+| `CITATION.cff` | Citation metadata |
+
+## Tests
+
+Run the source-code validation tests using:
+
+    python -m unittest discover -s tests -v
+
+These tests verify Python syntax and the absence of W&B imports. They do not require a GPU or research data.
 
 ## Citation
 
 If you use this code, please cite:
 
-**Gabay E, Burstein D. Language-Model-Based Detection of Genetic Editing in Bacteria.**
+Gabay, E., & Burstein, D. (2026). Language-Model-Based Detection of Genetic Editing in Bacteria. bioRxiv.
+
+https://doi.org/10.64898/2026.09.17.751846
