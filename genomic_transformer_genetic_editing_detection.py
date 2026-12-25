@@ -1,5 +1,4 @@
 import math
-import wandb
 import torch
 from torch import nn
 from torch.nn import TransformerEncoder, TransformerEncoderLayer
@@ -126,7 +125,6 @@ def train_transformer(device, n_encoder_layers, num_ma_heads , num_epochs, train
 			scheduler.step()
 
 			if iter % log_interval == 0:
-				wandb.log({"Training Loss": loss.item()}, step=step)
 				print(f"Epoch: {epoch}, Iter: {iter}, Training loss: {loss.item():.4f}")
 
 			if step % test_interval == 0 and step != 0:

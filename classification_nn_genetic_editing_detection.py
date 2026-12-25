@@ -10,7 +10,6 @@ import matplotlib.pyplot as plt
 from dataset_genetic_editing_detection import GenomicSentenceDataset, custom_collate_fn, get_embeddings_for_all_words
 import seaborn as sns
 import os
-import wandb
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 
 TRAIN_FP = "<INSERT_HERE>"
@@ -162,7 +161,6 @@ def initialize_and_train_network(train_dataloader, test_dataloader, num_epochs, 
             optimizer.step()
 
             if iter % log_interval == 0:
-                wandb.log({"Training Loss": loss.item()}, step=step)
                 print(f"Epoch: {curr_epoch}, Iter: {iter}, Training loss: {loss.item():.4f}")
 
             if step % test_interval == 0 and step != 0:
@@ -198,10 +196,6 @@ def print_evaluations(model, test_dataloader, device , step , do_log=True):
     print(f"Test Precision: {test_prec:.4f}, Recall: {test_rec:.4f}, F1: {test_f1:.4f}")
     print(f"Test ROC AUC: {test_ROC_AUC:.4f}, PR AUC: {test_PR_AUC:.4f}")
 
-    if do_log:
-        wandb.log({"Test loss": test_avg_loss,"Test Accuracy": test_acc, "Test Recall": test_rec,
-                   "Test Precision": test_prec,"Test F1": test_f1, "Test ROC AUC": test_ROC_AUC,
-                   "Test PR AUC": test_PR_AUC}, step)
 
     return test_avg_loss
 def evaluate_model(model, test_dataloader, device, step, thresholds_for_confusion_mat=[0.3 , 0.4 , 0.5 , 0.6 , 0.7]):
@@ -292,7 +286,6 @@ def plot_curve(x, y, color, label, xlabel, ylabel, title, file_path, step):
     plt.xlim(0, 1)
     plt.ylim(0, 1)
     plt.savefig(file_path, format='svg', dpi=2400)
-    wandb.log({title: plt}, step=step)
     plt.close()
 
 
@@ -311,7 +304,6 @@ def plot_confusion_matrix(cm, threshold, output_dir, step):
     png_path = os.path.join(output_dir, f'confusion_matrix_{threshold}.png')
     plt.savefig(png_path, format='png')
 
-    wandb.log({f"Confusion Matrix {threshold}": wandb.Image(png_path)}, step=step)
     plt.close()
 
 
@@ -328,7 +320,6 @@ def plot_histogram(probas, output_file_path_without_file_type, step):
     plt.savefig(output_file_path_svg, format='svg', dpi=2400)
 
     plt.savefig(output_file_path_png, format='png')
-    wandb.log({"Predicated Probabilities Histogram" : wandb.Image(output_file_path_png)}, step=step)
     plt.close()
 
 

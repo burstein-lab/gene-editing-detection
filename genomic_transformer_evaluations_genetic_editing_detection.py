@@ -1,5 +1,4 @@
 import torch
-import wandb
 import numpy as np
 import pandas as pd
 from datetime import datetime
@@ -20,9 +19,10 @@ def log_evaluations(model, criterion, test_dataloader, device , step , lr="not_s
 																									  test_dataloader,
 																									  device, step)
 
-	wandb.log({"Test loss": test_avg_loss,"Test Accuracy": test_acc, "Test Recall": test_rec,
-			   "Test Precision": test_prec,"Test F1": test_f1, "Test ROC AUC": test_ROC_AUC,
-			   "Test PR AUC": test_PR_AUC, "Learning rate": lr},  step)
+	print(f"Step: {step}, Learning rate: {lr}")
+	print(f"Test loss: {test_avg_loss:.4f}, Accuracy: {test_acc:.4f}")
+	print(f"Precision: {test_prec:.4f}, Recall: {test_rec:.4f}, F1: {test_f1:.4f}")
+	print(f"AUROC: {test_ROC_AUC:.4f}, AUPRC: {test_PR_AUC:.4f}")
 
 	return test_avg_loss
 def evaluate_model(model, criterion, test_dataloader, device, step, thresholds_for_confusion_mat=[0.2,0.3, 0.4 ,0.45, 0.5 ,0.55, 0.6]):
