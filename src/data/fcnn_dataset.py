@@ -3,7 +3,7 @@
 import pandas as pd
 from torch.utils.data import DataLoader, RandomSampler
 
-from gene_editing_detection.data.dataset import (
+from src.data.dataset import (
     GenomicSentenceDataset,
     custom_collate_fn,
     get_embeddings_for_all_words,

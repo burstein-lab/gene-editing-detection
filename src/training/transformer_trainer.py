@@ -3,12 +3,12 @@
 import torch
 from torch import nn
 
-from gene_editing_detection.models.transformer import (
+from src.models.transformer import (
     ClassificationTransformerGene2VecEmbeddings,
 )
-from gene_editing_detection.training.utils import EarlyStopper, return_gpu_device
-from gene_editing_detection.data.transformer_dataset import load_transformer_data
-from gene_editing_detection.evaluation.transformer_metrics import log_evaluations
+from src.training.utils import EarlyStopper, return_gpu_device
+from src.data.transformer_dataset import load_transformer_data
+from src.evaluation.transformer_metrics import log_evaluations
 
 
 def train_transformer(device, n_encoder_layers, num_ma_heads , num_epochs, train_dataloader, num_iters_per_epoch,

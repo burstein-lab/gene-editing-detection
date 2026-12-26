@@ -31,6 +31,9 @@ logs/
 *.pickle
 *.joblib
 
+# Published model checkpoints
+!/checkpoints/*.pt
+
 # Datasets
 /data/
 datasets/
@@ -45,7 +48,6 @@ datasets/
 # Generated outputs
 outputs/
 results/
-checkpoints/
 
 # HPC
 slurm-*.out

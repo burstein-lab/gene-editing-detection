@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
 
-from gene_editing_detection.evaluation.plots import plot_evaluation
+from src.evaluation.plots import plot_evaluation
 
 
 EMBEDDING_SIZE = 302

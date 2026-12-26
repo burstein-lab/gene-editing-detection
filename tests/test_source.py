@@ -7,7 +7,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def source_files():
-    package_root = REPO_ROOT / "gene_editing_detection"
+    package_root = REPO_ROOT / "src"
     return (
         list(REPO_ROOT.glob("*.py"))
         + list(package_root.rglob("*.py"))
