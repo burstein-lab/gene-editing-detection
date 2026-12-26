@@ -157,10 +157,11 @@ def initialize_and_train_network(train_dataloader, test_dataloader, num_epochs, 
     step = 0
 
     for curr_epoch in range(num_epochs):
+        test_loss = None
         iter = 0
         model.train()
 
-        for genes, labels, contigs, bacteria_names in train_dataloader:
+        for genes, labels, contigs, bacteria_names, _gene_anots in train_dataloader:
             genes = genes.to(device)
             labels = labels.to(device)
 
@@ -187,6 +188,11 @@ def initialize_and_train_network(train_dataloader, test_dataloader, num_epochs, 
 
             iter += 1
             step += 1
+
+        # Evaluate if no periodic evaluation occurred this epoch.
+        if test_loss is None:
+            test_loss = print_evaluations(model, test_dataloader, device, step)
+            scheduler.step(test_loss)
 
         # Early stop if necessary
         if early_stopper.early_stop(test_loss):
@@ -220,7 +226,7 @@ def evaluate_model(model, test_dataloader, device, step, thresholds_for_confusio
     with torch.no_grad():
         losses = []
 
-        for genes, labels, contigs, bacteria_names in test_dataloader:
+        for genes, labels, contigs, bacteria_names, _gene_anots in test_dataloader:
             genes = genes.to(device)
             labels = labels.to(device)
 

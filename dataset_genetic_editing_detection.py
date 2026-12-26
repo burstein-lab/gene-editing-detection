@@ -86,7 +86,7 @@ class GenomicSentenceDataset(Dataset):
 
 	def __getitem__(self, idx):
 		# Get the batch
-		sample_df = self.genes.loc[[idx]]
+		sample_df = self.genes.iloc[[idx]]
 
 		# Get embeddings for it
 		sample_df = get_embeddings_for_dataloader(sample_df , self.embeddings)
