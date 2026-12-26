@@ -9,13 +9,13 @@ matplotlib.use("Agg")
 
 import torch
 
-from gene_editing_detection.checkpoint_io import load_transformer_checkpoint
+from src.checkpoint_io import load_transformer_checkpoint
 
-from gene_editing_detection.data.transformer_dataset import (
+from src.data.transformer_dataset import (
     load_transformer_data
 )
 
-from gene_editing_detection.evaluation.transformer_metrics import (
+from src.evaluation.transformer_metrics import (
     evaluate_model
 )
 

@@ -97,7 +97,7 @@ export GENE_EMBEDDINGS_PATH=/absolute/path/to/gene2vec_w5_v300_tf24_annotation_e
 ```
 
 The SHA-256 checksums of the original files used in our experiments
-are provided in `models/GENE2VEC_SHA256SUMS`.
+are provided in `checkpoints/GENE2VEC_SHA256SUMS`.
 
 To verify the downloaded embeddings, run the following from the
 repository root:
@@ -106,7 +106,7 @@ repository root:
 REPO_DIR="$(pwd)"
 (
     cd "$(dirname "$GENE_EMBEDDINGS_PATH")"
-    sha256sum -c "$REPO_DIR/models/GENE2VEC_SHA256SUMS"
+    sha256sum -c "$REPO_DIR/checkpoints/GENE2VEC_SHA256SUMS"
 )
 ```
 
@@ -151,7 +151,7 @@ It also generates ROC curves, precision-recall curves, prediction histograms, an
 ## Reproducing the Transformer Benchmark Results
 
 The pretrained and fine-tuned transformer checkpoints are available
-in the `models/` directory.
+in the `checkpoints/` directory.
 
 | Checkpoint | Training |
 | --- | --- |
@@ -161,7 +161,7 @@ in the `models/` directory.
 Verify checkpoint integrity:
 
 ```bash
-(cd models && sha256sum -c SHA256SUMS)
+(cd checkpoints && sha256sum -c SHA256SUMS)
 ```
 
 Download the two test datasets from Version 2 of the dataset record
@@ -178,7 +178,7 @@ to reproduce the transformer evaluations.
 
 ```bash
 python run.py --evaluate --device cuda \
-    --checkpoint models/transformer_random_insertion.pt \
+    --checkpoint checkpoints/transformer_random_insertion.pt \
     --test-data "$DATA_DIR/random_insertion_test.tsv" \
     --embeddings "$GENE_EMBEDDINGS_PATH" \
     --output-dir results/pretrained_on_random \
@@ -189,7 +189,7 @@ python run.py --evaluate --device cuda \
 
 ```bash
 python run.py --evaluate --device cuda \
-    --checkpoint models/transformer_random_insertion.pt \
+    --checkpoint checkpoints/transformer_random_insertion.pt \
     --test-data "$DATA_DIR/malicious_insertion_test.tsv" \
     --embeddings "$GENE_EMBEDDINGS_PATH" \
     --output-dir results/pretrained_on_malicious \
@@ -200,7 +200,7 @@ python run.py --evaluate --device cuda \
 
 ```bash
 python run.py --evaluate --device cuda \
-    --checkpoint models/transformer_malicious_insertion_finetuned.pt \
+    --checkpoint checkpoints/transformer_malicious_insertion_finetuned.pt \
     --test-data "$DATA_DIR/random_insertion_test.tsv" \
     --embeddings "$GENE_EMBEDDINGS_PATH" \
     --output-dir results/finetuned_on_random \
@@ -211,7 +211,7 @@ python run.py --evaluate --device cuda \
 
 ```bash
 python run.py --evaluate --device cuda \
-    --checkpoint models/transformer_malicious_insertion_finetuned.pt \
+    --checkpoint checkpoints/transformer_malicious_insertion_finetuned.pt \
     --test-data "$DATA_DIR/malicious_insertion_test.tsv" \
     --embeddings "$GENE_EMBEDDINGS_PATH" \
     --output-dir results/finetuned_on_malicious \
@@ -239,22 +239,22 @@ and software environments.
 
 | File | Description |
 | --- | --- |
-| `gene_editing_detection/data/dataset.py` | Dataset handling and gene embedding representations |
-| `gene_editing_detection/data/fcnn_dataset.py` | FCNN data loading |
-| `gene_editing_detection/data/transformer_dataset.py` | Transformer data loading |
-| `gene_editing_detection/models/fcnn.py` | Fully connected baseline architecture |
-| `gene_editing_detection/training/fcnn_trainer.py` | Fully connected baseline training |
-| `gene_editing_detection/training/utils.py` | Shared training utilities |
-| `gene_editing_detection/evaluation/fcnn_metrics.py` | Fully connected baseline evaluation |
-| `gene_editing_detection/evaluation/plots.py` | Shared evaluation plots |
-| `gene_editing_detection/models/transformer.py` | Transformer architecture |
-| `gene_editing_detection/training/transformer_trainer.py` | Transformer training pipeline |
-| `gene_editing_detection/evaluation/transformer_metrics.py` | Transformer evaluation |
-| `gene_editing_detection/evaluation/sequence_analysis.py` | Sequence-level analysis |
+| `src/data/dataset.py` | Dataset handling and gene embedding representations |
+| `src/data/fcnn_dataset.py` | FCNN data loading |
+| `src/data/transformer_dataset.py` | Transformer data loading |
+| `src/models/fcnn.py` | Fully connected baseline architecture |
+| `src/training/fcnn_trainer.py` | Fully connected baseline training |
+| `src/training/utils.py` | Shared training utilities |
+| `src/evaluation/fcnn_metrics.py` | Fully connected baseline evaluation |
+| `src/evaluation/plots.py` | Shared evaluation plots |
+| `src/models/transformer.py` | Transformer architecture |
+| `src/training/transformer_trainer.py` | Transformer training pipeline |
+| `src/evaluation/transformer_metrics.py` | Transformer evaluation |
+| `src/evaluation/sequence_analysis.py` | Sequence-level analysis |
 | `run.py` | Command-line interface for installation checks, integration tests and model evaluation |
-| `gene_editing_detection/checkpoint_io.py` | Portable checkpoint loading |
-| `gene_editing_detection/evaluation/runner.py` | Evaluation of pretrained transformer checkpoints |
-| `models/` | Published transformer checkpoints and checksum manifests |
+| `src/checkpoint_io.py` | Portable checkpoint loading |
+| `src/evaluation/runner.py` | Evaluation of pretrained transformer checkpoints |
+| `checkpoints/` | Published transformer checkpoints and checksum manifests |
 | `tests/integration/` | End-to-end workflow tests |
 | `environment.yml` | Conda environment specification |
 | `tests/test_imports.py` | Runtime module import tests |

@@ -148,7 +148,7 @@ def main(argv=None):
                 "--embeddings and --output-dir."
             )
 
-        from gene_editing_detection.evaluation.runner import evaluate_transformer
+        from src.evaluation.runner import evaluate_transformer
 
         evaluate_transformer(
             checkpoint_path=args.checkpoint,

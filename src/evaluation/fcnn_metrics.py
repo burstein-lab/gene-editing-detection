@@ -5,7 +5,7 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
 
-from gene_editing_detection.evaluation.plots import plot_evaluation
+from src.evaluation.plots import plot_evaluation
 
 
 def print_evaluations(model, test_dataloader, device , step , do_log=True):

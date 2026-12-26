@@ -5,9 +5,9 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 
-from gene_editing_detection.models.fcnn import init_fcnn
-from gene_editing_detection.training.utils import EarlyStopper
-from gene_editing_detection.evaluation.fcnn_metrics import print_evaluations
+from src.models.fcnn import init_fcnn
+from src.training.utils import EarlyStopper
+from src.evaluation.fcnn_metrics import print_evaluations
 
 
 def initialize_and_train_network(train_dataloader, test_dataloader, num_epochs, learning_rate , device, sentence_size, model_filepath):

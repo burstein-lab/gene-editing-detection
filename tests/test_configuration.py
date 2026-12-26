@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-import gene_editing_detection.data.dataset as dataset
+import src.data.dataset as dataset
 
 
 class TestConfiguration(unittest.TestCase):

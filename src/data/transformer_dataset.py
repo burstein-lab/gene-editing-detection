@@ -1,5 +1,5 @@
 import torch
-from gene_editing_detection.data.dataset import GenomicSentenceDataset
+from src.data.dataset import GenomicSentenceDataset
 import pandas as pd
 from torch.utils.data import DataLoader, RandomSampler
 

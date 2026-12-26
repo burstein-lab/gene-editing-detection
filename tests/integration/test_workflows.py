@@ -21,14 +21,14 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from gene_editing_detection.data import fcnn_dataset as fcnn_data
-from gene_editing_detection.training import fcnn_trainer
-from gene_editing_detection.evaluation import fcnn_metrics as fcnn_eval
-import gene_editing_detection.data.dataset as dataset
-from gene_editing_detection.models import transformer
-from gene_editing_detection.training import transformer_trainer
-from gene_editing_detection.evaluation import transformer_metrics as transformer_eval
-import gene_editing_detection.data.transformer_dataset as transformer_data
+from src.data import fcnn_dataset as fcnn_data
+from src.training import fcnn_trainer
+from src.evaluation import fcnn_metrics as fcnn_eval
+import src.data.dataset as dataset
+from src.models import transformer
+from src.training import transformer_trainer
+from src.evaluation import transformer_metrics as transformer_eval
+import src.data.transformer_dataset as transformer_data
 
 
 # Configuration

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import torch
 
-from gene_editing_detection.models.transformer import (
+from src.models.transformer import (
     ClassificationTransformerGene2VecEmbeddings
 )
 
