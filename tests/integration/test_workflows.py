@@ -33,7 +33,15 @@ import transformer_dataset_w2v_embeddings as transformer_data
 MOCK_DATA = ROOT / "tests" / "mock_data"
 
 EPOCHS = 2
-DEVICE = torch.device("cpu")
+DEVICE = torch.device(
+    os.environ.get("GENE_EDITING_TEST_DEVICE", "cpu")
+)
+
+if DEVICE.type == "cuda" and not torch.cuda.is_available():
+    raise RuntimeError("CUDA requested but no GPU is available")
+
+print("Integration test device:", DEVICE)
+
 LEARNING_RATE = 0.0001
 
 DATASETS = {
@@ -128,7 +136,7 @@ class TestWorkflows(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        torch.set_num_threads(2)
+        torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", "2")))
 
         for train, test in DATASETS.values():
             validate_mock_file(train, 1000)

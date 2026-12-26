@@ -133,6 +133,30 @@ Run the source-code validation tests using:
 
 These tests verify Python syntax, the absence of W&B imports, successful module imports, and path configuration behavior. They require the installed environment but do not require a GPU or research data.
 
+
+## Integration Tests
+
+The repository includes artificial datasets and integration tests that
+verify data loading, model training, evaluation, checkpoint saving and
+loading, and plot generation.
+
+Each training stage is tested using two epochs and small mock datasets.
+These tests validate software functionality, not predictive performance.
+Artificial embeddings are used, so no external embeddings or research
+datasets are required.
+
+Run the integration tests on CPU:
+
+    python -m unittest discover -s tests/integration -v
+
+Run the same integration tests on an NVIDIA GPU:
+
+    GENE_EDITING_TEST_DEVICE=cuda python -m unittest discover -s tests/integration -v
+
+Both CPU and GPU integration tests were successfully validated using
+the Conda environment provided in this repository.
+
+
 ## Citation
 
 If you use this code, please cite:
