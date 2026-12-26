@@ -4,6 +4,15 @@ Edan Gabay and David Burstein · Tel Aviv University
 
 [Preprint](https://doi.org/10.64898/2026.09.17.751846) · [Benchmark datasets, version 2](https://doi.org/10.5281/zenodo.25632416) · [Published checkpoints](checkpoints/README.md)
 
+<p align="center">
+  <a href="docs/figures/main_fig_updated_results.png">
+    <img src="docs/figures/main_fig_updated_results.png"
+         alt="Graphical abstract of language-model-based detection of genetic editing in bacteria"
+         width="100%">
+  </a>
+</p>
+
+
 This repository contains an FCNN baseline and a transformer encoder for detecting simulated gene insertions in bacterial genomes. Each example contains five consecutive gene-family identifiers. The data loaders represent each identifier with a 300-dimensional Gene2Vec vector and an unknown-gene indicator. The transformer loader adds a padding feature.
 
 **To reproduce the reported scores**, use the published transformers and the two V2 test files. Training is optional. The reported results describe simulated benchmarks and do not establish performance on real-world edits.
