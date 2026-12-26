@@ -1,4 +1,5 @@
 import argparse
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -36,9 +37,37 @@ def check_installation(require_gpu=False):
     return 1
 
 
+
+def run_integration_tests(device="cpu"):
+
+    import torch
+
+    if device == "cuda" and not torch.cuda.is_available():
+        print("ERROR: CUDA is not available.")
+        return 1
+
+    os.environ["GENE_EDITING_TEST_DEVICE"] = device
+
+    tests_dir = (
+        Path(__file__).resolve().parent
+        / "tests"
+        / "integration"
+    )
+
+    suite = unittest.defaultTestLoader.discover(
+        str(tests_dir)
+    )
+
+    result = unittest.TextTestRunner(
+        verbosity=2
+    ).run(suite)
+
+    return 0 if result.wasSuccessful() else 1
+
+
 def main():
     parser = argparse.ArgumentParser(
-        description="Gene Editing Detection - Software Verification"
+        description="Gene Editing Detection - Command Line Interface"
     )
 
     parser.add_argument(
@@ -53,10 +82,30 @@ def main():
         help="Require a functioning CUDA GPU during the check."
     )
 
+
+    parser.add_argument(
+        "--integration-test",
+        action="store_true",
+        help="Run integration tests using artificial datasets."
+    )
+
+    parser.add_argument(
+        "--device",
+        choices=["cpu", "cuda"],
+        default="cpu",
+        help="Device for integration testing (default: cpu)."
+    )
+
     args = parser.parse_args()
+
+    if args.check and args.integration_test:
+        parser.error("Choose either --check or --integration-test.")
 
     if args.check:
         return check_installation(args.require_gpu)
+
+    if args.integration_test:
+        return run_integration_tests(args.device)
 
     parser.print_help()
     return 0
