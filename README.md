@@ -1,303 +1,141 @@
 # Language-Model-Based Detection of Genetic Editing in Bacteria
 
-Code accompanying the preprint **"Language-Model-Based Detection of Genetic Editing in Bacteria"** by Edan Gabay and David Burstein.
+Edan Gabay and David Burstein · Tel Aviv University
 
-[Preprint](https://doi.org/10.64898/2026.09.17.751846) | [Datasets (Version 2)](https://doi.org/10.5281/zenodo.25632416)
+[Preprint](https://doi.org/10.64898/2026.09.17.751846) · [Benchmark datasets, version 2](https://doi.org/10.5281/zenodo.25632416) · [Published checkpoints](checkpoints/README.md)
 
-## Overview
+This repository contains an FCNN baseline and a transformer encoder for detecting simulated gene insertions in bacterial genomes. Each example contains five consecutive gene-family identifiers. The data loaders represent each identifier with a 300-dimensional Gene2Vec vector and an unknown-gene indicator. The transformer loader adds a padding feature.
 
-This project uses a natural language processing approach to detect artificial gene insertions in bacterial genomes. Instead of treating nucleotides or amino acids as tokens, we represent genes as words and short genomic regions as sentences. The model learns to identify inserted genes based on their unnatural genomic context.
+**To reproduce the reported scores**, use the published transformers and the two V2 test files. Training is optional. The reported results describe simulated benchmarks and do not establish performance on real-world edits.
 
-## Models
+## Install and check the environment
 
-The repository includes two classification models:
-
-- A fully connected neural network used as the baseline model.
-- A transformer-encoder classifier used as the final model.
-
-Each sample consists of five consecutive gene-family identifiers, represented using pretrained 300-dimensional gene embeddings. An additional feature is used to represent genes without an available embedding.
-
-The transformer model was trained in two stages:
-
-1. Pre-training on the random gene insertion simulation.
-2. Fine-tuning on the malicious gene insertion simulation.
-
-## Installation and Requirements
-
-The original experiments were performed using Python 3.7.16 and PyTorch 1.13.1 with CUDA 11.6.
-
-The main dependencies include:
-
-- PyTorch
-- NumPy
-- pandas
-- SciPy
-- scikit-learn
-- matplotlib
-- seaborn
-- gensim
-- genomic-embeddings
-
-Weights & Biases is not required. Training progress and evaluation metrics are printed to the terminal, and generated figures are saved locally.
-
-To create the Conda environment, run:
-
-    conda env create -f environment.yml
-    conda activate gene-editing-detection
-
-The environment preserves the main package versions used in the original experiments.
-
-GPU execution requires an NVIDIA GPU and a compatible driver. To check CUDA availability, run:
-
-    python -c "import torch; print(torch.cuda.is_available())"
-
-
-## Quick Start
-
-After installing and activating the Conda environment,
-verify the installation using:
-
-    python run.py --check
-
-On a machine with an allocated NVIDIA GPU, the GPU can
-also be required explicitly:
-
-    python run.py --check --require-gpu
-
-## Configuration
-
-External embedding paths are configurable through the
-`GENE_EMBEDDINGS_PATH` environment variable or an explicit path
-argument where supported.
-
-Machine-specific absolute paths should remain outside the source code.
-
-## Pretrained Gene2Vec Embeddings
-
-The models use the pretrained 300-dimensional gene embeddings
-published by Miller, Stern, and Burstein in "Deciphering microbial
-gene function using natural language processing".
-
-- [Original repository](https://github.com/burstein-lab/genomic-nlp)
-- [Embeddings dataset](https://doi.org/10.5281/zenodo.7047944)
-
-Download the `models_and_data.tar.gz` archive from Zenodo and
-extract it. The required Gensim model consists of three files:
-
-- `gene2vec_w5_v300_tf24_annotation_extended_2021-10-03.w2v`
-- `gene2vec_w5_v300_tf24_annotation_extended_2021-10-03.w2v.trainables.syn1neg.npy`
-- `gene2vec_w5_v300_tf24_annotation_extended_2021-10-03.w2v.wv.vectors.npy`
-
-Keep all three files in the same directory.
-
-Configure the embeddings path:
+Run commands from the repository root in Bash. The original environment used Python 3.7.16 and PyTorch 1.13.1 with CUDA 11.6. GPU runs require a compatible NVIDIA driver and an allocated GPU.
 
 ```bash
-export GENE_EMBEDDINGS_PATH=/absolute/path/to/gene2vec_w5_v300_tf24_annotation_extended_2021-10-03.w2v
+git clone https://github.com/burstein-lab/gene-editing-detection.git
+cd gene-editing-detection
+conda env create -f environment.yml
+conda activate gene-editing-detection
+python run.py --check
+python run.py --help
+python run.py --train --help
 ```
 
-The SHA-256 checksums of the original files used in our experiments
-are provided in `checkpoints/GENE2VEC_SHA256SUMS`.
-
-To verify the downloaded embeddings, run the following from the
-repository root:
+The checks and integration tests need no research data or Weights & Biases account. Integration tests use small mock datasets and artificial embeddings. Run the GPU commands only on a GPU machine.
 
 ```bash
-REPO_DIR="$(pwd)"
-(
-    cd "$(dirname "$GENE_EMBEDDINGS_PATH")"
-    sha256sum -c "$REPO_DIR/checkpoints/GENE2VEC_SHA256SUMS"
-)
+python run.py --integration-test --device cpu
+python run.py --check --require-gpu
+python run.py --integration-test --device cuda
 ```
 
-## Data Availability
+## Prepare the data
 
-The datasets used in this study are available on Zenodo.
+Download the required TSVs from [Zenodo V2](https://zenodo.org/records/25632416). Keep the original column names and index column. Replace the example paths below with local paths.
 
-- [Dataset record (Version 2)](https://zenodo.org/records/25632416)
-- [DOI: 10.5281/zenodo.25632416](https://doi.org/10.5281/zenodo.25632416)
+| Benchmark | Training file | Examples | Test file | Examples |
+|---|---|---:|---|---:|
+| Random insertion | `random_insertion_train.tsv` | 81,953,264 | `random_insertion_test.tsv` | 73,890 |
+| Malicious insertion | `malicious_insertion_train.tsv` | 27,264,536 | `malicious_insertion_test.tsv` | 82,696 |
 
-The following files are available in Version 2:
+V2 retains the original training files. It removes test examples whose exact gene context occurs in either training file. The authors verified zero exact train–test context overlap after filtering.
 
-| Dataset | Filename | Number of samples |
-| --- | --- | ---: |
-| Random gene insertion – training | `random_insertion_train.tsv` | 81,953,264 |
-| Random gene insertion – test | `random_insertion_test.tsv` | 73,890 |
-| Malicious gene insertion – training | `malicious_insertion_train.tsv` | 27,264,536 |
-| Malicious gene insertion – test | `malicious_insertion_test.tsv` | 82,696 |
+### Gene2Vec embeddings
 
-Version 2 retains the original training datasets and includes updated test
-datasets from which exact gene-context overlaps with either training dataset
-were removed. Verification confirmed that no exact train-test gene-context
-overlaps remain.
-
-Version 1 is restricted. Version 2 is the dataset version associated
-with the updated benchmark results.
-
-## Evaluation
-
-The evaluation code reports:
-
-- Accuracy
-- Loss
-- Precision
-- Recall
-- F1 score
-- Area under the receiver operating characteristic curve (AUROC)
-- Area under the precision-recall curve (AUPRC)
-
-It also generates ROC curves, precision-recall curves, prediction histograms, and confusion matrices.
-
-## Reproducing the Transformer Benchmark Results
-
-The pretrained and fine-tuned transformer checkpoints are available
-in the `checkpoints/` directory.
-
-| Checkpoint | Training |
-| --- | --- |
-| `transformer_random_insertion.pt` | Random gene insertion |
-| `transformer_malicious_insertion_finetuned.pt` | Random gene insertion followed by fine-tuning on malicious gene insertion |
-
-Verify checkpoint integrity:
+Download `models_and_data.tar.gz` from [Miller, Stern and Burstein’s data archive](https://doi.org/10.5281/zenodo.7047944) and extract it. See [genomic-nlp](https://github.com/burstein-lab/genomic-nlp) for the original implementation. Keep the model and its two companion arrays together.
 
 ```bash
+DATA_DIR=/absolute/path/to/v2
+EMBEDDINGS_DIR=/absolute/path/to/models_and_data/gene2vec_w5_v300_tf24_annotation_extended
+export GENE_EMBEDDINGS_PATH="$EMBEDDINGS_DIR/gene2vec_w5_v300_tf24_annotation_extended_2021-10-03.w2v"
+REPO_DIR="$PWD"
+(cd "$EMBEDDINGS_DIR" && sha256sum -c "$REPO_DIR/checkpoints/GENE2VEC_SHA256SUMS")
 (cd checkpoints && sha256sum -c SHA256SUMS)
 ```
 
-Download the two test datasets from Version 2 of the dataset record
-and configure their location:
+Expect three successful embedding checks (`.w2v`, `.w2v.trainables.syn1neg.npy`, `.w2v.wv.vectors.npy`) and two checkpoint checks. Resolve any mismatches before running the benchmarks.
+
+## Reproduce the transformer benchmarks
+
+The following runs both checkpoints on both test sets. Use `DEVICE=cpu` for CPU evaluation. The reported runs used CUDA, batch size 30, and a decision threshold of 0.5.
 
 ```bash
-DATA_DIR=/path/to/datasets
+DEVICE=cuda
+evaluate_benchmark() {
+    python run.py --evaluate --device "$DEVICE" \
+        --checkpoint "$1" --test-data "$DATA_DIR/${2}_insertion_test.tsv" \
+        --embeddings "$GENE_EMBEDDINGS_PATH" --output-dir "results/${3}_on_${2}" \
+        --batch-size 30 --num-workers 0
+}
+for benchmark in random malicious; do
+    evaluate_benchmark checkpoints/transformer_random_insertion.pt "$benchmark" pretrained || break
+    evaluate_benchmark checkpoints/transformer_malicious_insertion_finetuned.pt "$benchmark" finetuned || break
+done
 ```
 
-After configuring `GENE_EMBEDDINGS_PATH`, use the following commands
-to reproduce the transformer evaluations.
+Each output directory contains `metrics.json` with accuracy, loss, precision, recall, F1, AUROC and AUPRC. The evaluator also produces ROC and precision–recall curves, probability histograms and confusion matrices.
 
-### Pretrained transformer on random insertions
-
-```bash
-python run.py --evaluate --device cuda \
-    --checkpoint checkpoints/transformer_random_insertion.pt \
-    --test-data "$DATA_DIR/random_insertion_test.tsv" \
-    --embeddings "$GENE_EMBEDDINGS_PATH" \
-    --output-dir results/pretrained_on_random \
-    --batch-size 30 --num-workers 0
-```
-
-### Pretrained transformer on malicious insertions
-
-```bash
-python run.py --evaluate --device cuda \
-    --checkpoint checkpoints/transformer_random_insertion.pt \
-    --test-data "$DATA_DIR/malicious_insertion_test.tsv" \
-    --embeddings "$GENE_EMBEDDINGS_PATH" \
-    --output-dir results/pretrained_on_malicious \
-    --batch-size 30 --num-workers 0
-```
-
-### Fine-tuned transformer on random insertions
-
-```bash
-python run.py --evaluate --device cuda \
-    --checkpoint checkpoints/transformer_malicious_insertion_finetuned.pt \
-    --test-data "$DATA_DIR/random_insertion_test.tsv" \
-    --embeddings "$GENE_EMBEDDINGS_PATH" \
-    --output-dir results/finetuned_on_random \
-    --batch-size 30 --num-workers 0
-```
-
-### Fine-tuned transformer on malicious insertions
-
-```bash
-python run.py --evaluate --device cuda \
-    --checkpoint checkpoints/transformer_malicious_insertion_finetuned.pt \
-    --test-data "$DATA_DIR/malicious_insertion_test.tsv" \
-    --embeddings "$GENE_EMBEDDINGS_PATH" \
-    --output-dir results/finetuned_on_malicious \
-    --batch-size 30 --num-workers 0
-```
-
-### Expected Results
-
-All four evaluations were reproduced using the published checkpoints
-and command-line evaluation interface, matching all seven original
-evaluation metrics exactly in the verified CUDA environment.
-
-| Model | Test dataset | Accuracy | F1 | AUROC | AUPRC |
-| --- | --- | ---: | ---: | ---: | ---: |
+| Checkpoint | Test set | Accuracy | F1 | AUROC | AUPRC |
+|---|---|---:|---:|---:|---:|
 | Pretrained | Random | 0.7984 | 0.8260 | 0.8900 | 0.9211 |
 | Pretrained | Malicious | 0.7817 | 0.8192 | 0.8755 | 0.9208 |
 | Fine-tuned | Random | 0.7077 | 0.7105 | 0.8190 | 0.8683 |
 | Fine-tuned | Malicious | 0.8542 | 0.8813 | 0.9311 | 0.9564 |
 
-All evaluations use a classification threshold of 0.5.
-Minor numerical differences may occur across different hardware
-and software environments.
+These are the authors’ reference results from the released weights. Hardware and library versions can affect numerical results.
 
-## Repository Structure
+## Train a model
 
-| File | Description |
-| --- | --- |
-| `src/data/dataset.py` | Dataset handling and gene embedding representations |
-| `src/data/fcnn_dataset.py` | FCNN data loading |
-| `src/data/transformer_dataset.py` | Transformer data loading |
-| `src/models/fcnn.py` | Fully connected baseline architecture |
-| `src/training/fcnn_trainer.py` | Fully connected baseline training |
-| `src/training/utils.py` | Shared training utilities |
-| `src/evaluation/fcnn_metrics.py` | Fully connected baseline evaluation |
-| `src/evaluation/plots.py` | Shared evaluation plots |
-| `src/models/transformer.py` | Transformer architecture |
-| `src/training/transformer_trainer.py` | Transformer training pipeline |
-| `src/evaluation/transformer_metrics.py` | Transformer evaluation |
-| `src/evaluation/sequence_analysis.py` | Sequence-level analysis |
-| `run.py` | Command-line interface for installation checks, integration tests and model evaluation |
-| `src/checkpoint_io.py` | Portable checkpoint loading |
-| `src/evaluation/runner.py` | Evaluation of pretrained transformer checkpoints |
-| `checkpoints/` | Published transformer checkpoints and checksum manifests |
-| `tests/integration/` | End-to-end workflow tests |
-| `environment.yml` | Conda environment specification |
-| `tests/test_imports.py` | Runtime module import tests |
-| `tests/test_configuration.py` | Path configuration tests |
-| `tests/test_source.py` | Source-code validation tests |
-| `CITATION.cff` | Citation metadata |
+Prepare separate training and validation TSVs from the training cohort. Keep overlapping contexts together when splitting. Reserve the published test files for final evaluation. The trainers use validation loss for early stopping and the FCNN learning-rate scheduler. Some legacy log messages call this validation loss “test loss”.
 
-## Tests
+The commands below illustrate the interface. The epoch counts, learning rates and freeze count are examples. The original training schedule has not been independently reproduced. The loaders read complete TSVs into memory, so start with small splits before allocating resources for the full training files.
 
-Run the source-code validation tests using:
+```bash
+SPLITS=/absolute/path/to/your/splits
+train_split() {
+    python run.py --train --device "$DEVICE" --model "$1" \
+        --train-data "$SPLITS/${2}_train.tsv" \
+        --validation-data "$SPLITS/${2}_validation.tsv" \
+        --embeddings "$GENE_EMBEDDINGS_PATH" --output-dir "runs/$3" \
+        --epochs 2 --learning-rate 0.0001 --seed 42 "${@:4}"
+}
 
-    python -m unittest discover -s tests -v
+# FCNN baseline
+train_split fcnn random baseline
 
-These tests verify Python syntax, the absence of W&B imports, successful module imports, and path configuration behavior. They require the installed environment but do not require a GPU or research data.
+# Transformer pretraining
+train_split transformer random pretrained
 
+# Fine-tune the newly exported transformer
+train_split transformer malicious finetuned \
+    --pretrained runs/pretrained/transformer.pt --freeze-layers 1
+```
 
-## Integration Tests
+Use a new output directory for every run. The CLI defaults to CPU, zero loader workers, seed 42 and batch size 32 for the FCNN or 30 for the transformer. Override these with `--device`, `--num-workers`, `--seed` and `--batch-size`. Seeding does not guarantee identical GPU results.
 
-The repository includes artificial datasets and integration tests that
-verify data loading, model training, evaluation, checkpoint saving and
-loading, and plot generation.
+Each run records `arguments.json`, plots and final weights. The CLI exports the last epoch reached, which may differ from the best validation epoch.
 
-Each training stage is tested using two epochs and small mock datasets.
-These tests validate software functionality, not predictive performance.
-Artificial embeddings are used, so no external embeddings or research
-datasets are required.
+- `transformer.pt` is a portable version-2 checkpoint accepted by `--evaluate` and `--pretrained`. Fine-tuning retains existing frozen parameters and optionally freezes additional leading encoder layers. It starts a fresh optimizer.
+- `fcnn.pt` contains the FCNN configuration and state dictionary. The standalone evaluation CLI currently supports transformers only.
+- The underlying trainers may also write `training.pt`, a legacy full-model file. Use the portable transformer export for subsequent CLI runs. Load only trusted model files.
 
-Run the integration tests on CPU:
+## Repository layout
 
-    python run.py --integration-test --device cpu
-
-Run the same integration tests on an NVIDIA GPU:
-
-    python run.py --integration-test --device cuda
-
-Both CPU and GPU integration tests were successfully validated using
-the Conda environment provided in this repository.
-
+| Path | Purpose |
+|---|---|
+| `run.py` | CLI for checks, integration tests, evaluation and training |
+| `src/data/` | Datasets, embeddings and model-specific loaders |
+| `src/models/` | FCNN and transformer architectures |
+| `src/training/` | CLI training logic, training loops and shared utilities |
+| `src/evaluation/` | Evaluation runner, metrics, plotting and sequence analysis |
+| `src/checkpoint_io.py` | Portable transformer checkpoint loading |
+| `checkpoints/` | Published weights and checksum manifests |
+| `tests/` | Unit tests, integration workflows and mock data |
+| `environment.yml` | Conda dependencies |
 
 ## Citation
 
-If you use this code, please cite:
+Gabay, E., & Burstein, D. (2026). [Language-Model-Based Detection of Genetic Editing in Bacteria](https://doi.org/10.64898/2026.09.17.751846). bioRxiv. See [CITATION.cff](CITATION.cff) for machine-readable metadata.
 
-Gabay, E., & Burstein, D. (2026). Language-Model-Based Detection of Genetic Editing in Bacteria. bioRxiv.
-
-https://doi.org/10.64898/2026.09.17.751846
+When using the embeddings, also credit Miller, Stern and Burstein, [Deciphering microbial gene function using natural language processing](https://doi.org/10.5281/zenodo.7047944).

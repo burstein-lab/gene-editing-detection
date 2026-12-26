@@ -292,6 +292,35 @@ class TestWorkflows(unittest.TestCase):
                 self.assert_loader(transformer_loader, len(df), 302)
 
 
+    def test_training_cli(self):
+        import run
+        from src.checkpoint_io import load_transformer_checkpoint
+        root = Path(__file__).resolve().parents[1] / "mock_data"
+        for name in ("fcnn", "transformer", "finetune"):
+            folder = self.output / name
+            model = "transformer" if name == "finetune" else name
+            args = ["--train", "--model", model, "--epochs", "1",
+                    "--learning-rate", "0.0001", "--batch-size", "50",
+                    "--train-data", str(root / "mock_train_no_insert_dbs.tsv"),
+                    "--validation-data", str(root / "mock_test_no_insert_dbs.tsv"),
+                    "--device", os.environ.get("GENE_EDITING_TEST_DEVICE", "cpu"),
+                    "--output-dir", str(folder)]
+            if name == "finetune":
+                args += ["--pretrained", str(self.output / "transformer/transformer.pt"),
+                         "--freeze-layers", "1"]
+            self.assertEqual(run.main(args), 0)
+            path = folder / (model + ".pt")
+            self.assertTrue(path.is_file())
+            if model == "transformer":
+                loaded = load_transformer_checkpoint(path)
+                if name == "finetune":
+                    self.assertFalse(any(p.requires_grad for p in
+                                         loaded.transformer_encoder.layers[0].parameters()))
+            else:
+                self.assertTrue(torch.load(str(path), map_location="cpu",
+                                            weights_only=True)["state_dict"])
+
+
     def test_evaluation_runner(self):
         """Verify the command-line evaluation workflow."""
 

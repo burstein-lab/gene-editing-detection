@@ -66,6 +66,16 @@ def run_integration_tests(device="cpu"):
 
 
 def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    if "--train" in args:
+        from src.training.cli import train
+        return train(args)
+    if "--help" in args or "-h" in args:
+        print("Training: python run.py --train --help")
+    return existing_commands(args)
+
+
+def existing_commands(argv=None):
     parser = argparse.ArgumentParser(
         description="Gene Editing Detection - Command Line Interface"
     )
