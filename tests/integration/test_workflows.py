@@ -21,11 +21,14 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-import classification_nn_genetic_editing_detection as fcnn
-import dataset_genetic_editing_detection as dataset
-import genomic_transformer_genetic_editing_detection as transformer
-import genomic_transformer_evaluations_genetic_editing_detection as transformer_eval
-import transformer_dataset_w2v_embeddings as transformer_data
+from gene_editing_detection.data import fcnn_dataset as fcnn_data
+from gene_editing_detection.training import fcnn_trainer
+from gene_editing_detection.evaluation import fcnn_metrics as fcnn_eval
+import gene_editing_detection.data.dataset as dataset
+from gene_editing_detection.models import transformer
+from gene_editing_detection.training import transformer_trainer
+from gene_editing_detection.evaluation import transformer_metrics as transformer_eval
+import gene_editing_detection.data.transformer_dataset as transformer_data
 
 
 # Configuration
@@ -237,7 +240,7 @@ class TestWorkflows(unittest.TestCase):
             with self.subTest(dataset=name):
 
                 train_dl, test_dl = (
-                    fcnn.load_data_for_seperate_train_and_test_files(
+                    fcnn_data.load_data_for_seperate_train_and_test_files(
                         str(train),
                         str(test),
                         num_workers=0
@@ -247,7 +250,7 @@ class TestWorkflows(unittest.TestCase):
                 self.assert_loader(train_dl, 1000, 301)
                 self.assert_loader(test_dl, 100, 301)
 
-                test_only = fcnn.load_data_for_test_only(
+                test_only = fcnn_data.load_data_for_test_only(
                     str(test),
                     num_workers=0
                 )
@@ -272,7 +275,7 @@ class TestWorkflows(unittest.TestCase):
 
                 df.to_csv(temporary_file, sep="\t", index=True)
 
-                fcnn_loader = fcnn.load_data_for_test_only(
+                fcnn_loader = fcnn_data.load_data_for_test_only(
                     str(temporary_file),
                     num_workers=0
                 )
@@ -388,7 +391,7 @@ class TestWorkflows(unittest.TestCase):
         with working_directory(self.output / name):
 
             train_dl, test_dl = (
-                fcnn.load_data_for_seperate_train_and_test_files(
+                fcnn_data.load_data_for_seperate_train_and_test_files(
                     str(train),
                     str(test),
                     num_workers=0
@@ -397,7 +400,7 @@ class TestWorkflows(unittest.TestCase):
 
             checkpoint = str(Path.cwd() / "mock_fcnn.pt")
 
-            model = fcnn.initialize_and_train_network(
+            model = fcnn_trainer.initialize_and_train_network(
                 train_dl,
                 test_dl,
                 num_epochs=EPOCHS,
@@ -415,12 +418,12 @@ class TestWorkflows(unittest.TestCase):
                 map_location=DEVICE
             )
 
-            test_dl = fcnn.load_data_for_test_only(
+            test_dl = fcnn_data.load_data_for_test_only(
                 str(test),
                 num_workers=0
             )
 
-            metrics = fcnn.evaluate_model(
+            metrics = fcnn_eval.evaluate_model(
                 restored,
                 test_dl,
                 DEVICE,
@@ -446,16 +449,16 @@ class TestWorkflows(unittest.TestCase):
             )
 
         with patch.object(
-            transformer,
+            transformer_trainer,
             "return_gpu_device",
             return_value=DEVICE
         ), patch.object(
-            transformer,
+            transformer_trainer,
             "load_transformer_data",
             side_effect=synchronous_loader
         ):
 
-            transformer.transformer_pipeline(
+            transformer_trainer.transformer_pipeline(
                 str(train) if train is not None else None,
                 str(test),
                 str(checkpoint),

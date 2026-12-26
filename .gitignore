@@ -32,7 +32,7 @@ logs/
 *.joblib
 
 # Datasets
-data/
+/data/
 datasets/
 *.tsv
 *.parquet

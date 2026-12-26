@@ -239,14 +239,21 @@ and software environments.
 
 | File | Description |
 | --- | --- |
-| `dataset_genetic_editing_detection.py` | Dataset handling and gene embedding representations |
-| `transformer_dataset_w2v_embeddings.py` | Transformer data loading |
-| `classification_nn_genetic_editing_detection.py` | Fully connected baseline and shared evaluation functions |
-| `genomic_transformer_genetic_editing_detection.py` | Transformer architecture and training pipeline |
-| `genomic_transformer_evaluations_genetic_editing_detection.py` | Transformer evaluation |
+| `gene_editing_detection/data/dataset.py` | Dataset handling and gene embedding representations |
+| `gene_editing_detection/data/fcnn_dataset.py` | FCNN data loading |
+| `gene_editing_detection/data/transformer_dataset.py` | Transformer data loading |
+| `gene_editing_detection/models/fcnn.py` | Fully connected baseline architecture |
+| `gene_editing_detection/training/fcnn_trainer.py` | Fully connected baseline training |
+| `gene_editing_detection/training/utils.py` | Shared training utilities |
+| `gene_editing_detection/evaluation/fcnn_metrics.py` | Fully connected baseline evaluation |
+| `gene_editing_detection/evaluation/plots.py` | Shared evaluation plots |
+| `gene_editing_detection/models/transformer.py` | Transformer architecture |
+| `gene_editing_detection/training/transformer_trainer.py` | Transformer training pipeline |
+| `gene_editing_detection/evaluation/transformer_metrics.py` | Transformer evaluation |
+| `gene_editing_detection/evaluation/sequence_analysis.py` | Sequence-level analysis |
 | `run.py` | Command-line interface for installation checks, integration tests and model evaluation |
-| `checkpoint_io.py` | Portable checkpoint loading and saving |
-| `evaluation_runner.py` | Evaluation of pretrained transformer checkpoints |
+| `gene_editing_detection/checkpoint_io.py` | Portable checkpoint loading |
+| `gene_editing_detection/evaluation/runner.py` | Evaluation of pretrained transformer checkpoints |
 | `models/` | Published transformer checkpoints and checksum manifests |
 | `tests/integration/` | End-to-end workflow tests |
 | `environment.yml` | Conda environment specification |

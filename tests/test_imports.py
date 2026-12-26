@@ -6,11 +6,20 @@ class TestModuleImports(unittest.TestCase):
 
     def test_repository_imports(self):
         modules = [
-            "dataset_genetic_editing_detection",
-            "transformer_dataset_w2v_embeddings",
-            "classification_nn_genetic_editing_detection",
-            "genomic_transformer_evaluations_genetic_editing_detection",
-            "genomic_transformer_genetic_editing_detection"
+            "gene_editing_detection.checkpoint_io",
+            "gene_editing_detection.data.dataset",
+            "gene_editing_detection.data.fcnn_dataset",
+            "gene_editing_detection.data.transformer_dataset",
+            "gene_editing_detection.evaluation.fcnn_metrics",
+            "gene_editing_detection.evaluation.plots",
+            "gene_editing_detection.evaluation.runner",
+            "gene_editing_detection.evaluation.sequence_analysis",
+            "gene_editing_detection.evaluation.transformer_metrics",
+            "gene_editing_detection.models.fcnn",
+            "gene_editing_detection.models.transformer",
+            "gene_editing_detection.training.fcnn_trainer",
+            "gene_editing_detection.training.transformer_trainer",
+            "gene_editing_detection.training.utils",
         ]
 
         for name in modules:
