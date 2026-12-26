@@ -65,7 +65,7 @@ def run_integration_tests(device="cpu"):
     return 0 if result.wasSuccessful() else 1
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Gene Editing Detection - Command Line Interface"
     )
@@ -93,19 +93,74 @@ def main():
         "--device",
         choices=["cpu", "cuda"],
         default="cpu",
-        help="Device for integration testing (default: cpu)."
+        help="Execution device (default: cpu)."
     )
 
-    args = parser.parse_args()
+    parser.add_argument(
+        "--evaluate",
+        action="store_true",
+        help="Evaluate a portable transformer checkpoint."
+    )
 
-    if args.check and args.integration_test:
-        parser.error("Choose either --check or --integration-test.")
+    parser.add_argument("--checkpoint")
+    parser.add_argument("--test-data")
+    parser.add_argument("--embeddings")
+    parser.add_argument("--output-dir")
+
+    parser.add_argument(
+        "--batch-size", type=int, default=30
+    )
+
+    parser.add_argument(
+        "--num-workers", type=int, default=0
+    )
+
+    args = parser.parse_args(argv)
+
+    if sum([
+        args.check,
+        args.integration_test,
+        args.evaluate
+    ]) > 1:
+        parser.error("Choose one workflow at a time.")
 
     if args.check:
         return check_installation(args.require_gpu)
 
     if args.integration_test:
         return run_integration_tests(args.device)
+
+    if args.evaluate:
+
+        embeddings = (
+            args.embeddings
+            or os.environ.get("GENE_EMBEDDINGS_PATH")
+        )
+
+        if not all([
+            args.checkpoint,
+            args.test_data,
+            embeddings,
+            args.output_dir
+        ]):
+            parser.error(
+                "Evaluation requires --checkpoint, --test-data, "
+                "--embeddings and --output-dir."
+            )
+
+        from evaluation_runner import evaluate_transformer
+
+        evaluate_transformer(
+            checkpoint_path=args.checkpoint,
+            test_data_path=args.test_data,
+            embeddings_path=embeddings,
+            output_dir=args.output_dir,
+            device=args.device,
+            batch_size=args.batch_size,
+            num_workers=args.num_workers
+        )
+
+        return 0
 
     parser.print_help()
     return 0

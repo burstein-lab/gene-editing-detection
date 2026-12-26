@@ -288,6 +288,73 @@ class TestWorkflows(unittest.TestCase):
 
                 self.assert_loader(transformer_loader, len(df), 302)
 
+
+    def test_evaluation_runner(self):
+        """Verify the command-line evaluation workflow."""
+
+        import json
+        import run
+
+        config = {
+            "nhead": 2,
+            "d_hid": 302,
+            "nlayers": 3,
+            "d_embeddings": 302,
+            "dropout": 0.1,
+            "do_positional_embeddings": False
+        }
+
+        model = transformer.ClassificationTransformerGene2VecEmbeddings(
+            **config
+        )
+
+        checkpoint = self.output / "mock_portable.pt"
+
+        torch.save({
+            "format_version": 2,
+            "model_type": "transformer",
+            "model_config_json": json.dumps(config),
+            "sequence_length": 5,
+            "state_dict": model.state_dict(),
+            "frozen_parameter_names": []
+        }, str(checkpoint))
+
+        results_dir = self.output / "runner_results"
+
+        exit_code = run.main([
+            "--evaluate",
+            "--checkpoint", str(checkpoint),
+            "--test-data", str(DATASETS["random"][1]),
+            "--embeddings", os.environ["GENE_EMBEDDINGS_PATH"],
+            "--output-dir", str(results_dir),
+            "--device", str(DEVICE)
+        ])
+
+        self.assertEqual(exit_code, 0)
+
+        metrics_path = results_dir / "metrics.json"
+
+        self.assertTrue(metrics_path.is_file())
+
+        with metrics_path.open() as handle:
+            results = json.load(handle)
+
+        self.assertEqual(results["samples"], 100)
+
+        self.assertEqual(
+            set(results["metrics"]),
+            {
+                "accuracy", "loss", "precision",
+                "recall", "f1", "auroc", "auprc"
+            }
+        )
+
+        self.assertTrue(
+            np.isfinite(
+                list(results["metrics"].values())
+            ).all()
+        )
+
     def test_transformer_loaders(self):
 
         for name, (train, test) in DATASETS.items():
