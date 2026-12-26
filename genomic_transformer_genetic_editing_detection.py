@@ -84,7 +84,7 @@ def train_transformer(device, n_encoder_layers, num_ma_heads , num_epochs, train
 
 
 		if num_of_layers_to_freeze > 0:
-			print("Freeze paramaters for first two transformer layers:")
+			print(f"Freezing parameters for the first {num_of_layers_to_freeze} transformer encoder layer(s):")
 			for i in range(num_of_layers_to_freeze):
 				print(f"Freezing params for layer {i}")
 				for param in model.transformer_encoder.layers[i].parameters():
@@ -109,6 +109,7 @@ def train_transformer(device, n_encoder_layers, num_ma_heads , num_epochs, train
 	early_stopper = EarlyStopper(patience=1, min_delta=0.05)
 
 	for epoch in range(num_epochs):
+		test_loss = None
 
 		iter = 0
 
@@ -139,12 +140,19 @@ def train_transformer(device, n_encoder_layers, num_ma_heads , num_epochs, train
 			iter += 1
 			step += 1
 
+		# Short epochs may not reach the periodic evaluation interval.
+		had_periodic_evaluation = test_loss is not None
+
+		if not had_periodic_evaluation:
+			test_loss = log_evaluations(model, criterion, test_dataloader, device, step, get_last_learning_rate(model_optimizer, scheduler))
+
 		if early_stopper.early_stop(test_loss):
 			print(f"Early stopping at {epoch} epochs")
 			break
 
-		# Evaluate model
-		log_evaluations(model, criterion, test_dataloader, device, step, get_last_learning_rate(model_optimizer, scheduler))
+		# Evaluate model if not already evaluated at the end of the epoch.
+		if had_periodic_evaluation:
+			log_evaluations(model, criterion, test_dataloader, device, step, get_last_learning_rate(model_optimizer, scheduler))
 
 	torch.save(model , output_filepath)
 
