@@ -147,11 +147,11 @@ datasets are required.
 
 Run the integration tests on CPU:
 
-    python -m unittest discover -s tests/integration -v
+    python run.py --integration-test --device cpu
 
 Run the same integration tests on an NVIDIA GPU:
 
-    GENE_EDITING_TEST_DEVICE=cuda python -m unittest discover -s tests/integration -v
+    python run.py --integration-test --device cuda
 
 Both CPU and GPU integration tests were successfully validated using
 the Conda environment provided in this repository.
