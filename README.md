@@ -72,6 +72,44 @@ argument where supported.
 
 Machine-specific absolute paths should remain outside the source code.
 
+## Pretrained Gene2Vec Embeddings
+
+The models use the pretrained 300-dimensional gene embeddings
+published by Miller, Stern, and Burstein in "Deciphering microbial
+gene function using natural language processing".
+
+- [Original repository](https://github.com/burstein-lab/genomic-nlp)
+- [Embeddings dataset](https://doi.org/10.5281/zenodo.7047944)
+
+Download the `models_and_data.tar.gz` archive from Zenodo and
+extract it. The required Gensim model consists of three files:
+
+- `gene2vec_w5_v300_tf24_annotation_extended_2021-10-03.w2v`
+- `gene2vec_w5_v300_tf24_annotation_extended_2021-10-03.w2v.trainables.syn1neg.npy`
+- `gene2vec_w5_v300_tf24_annotation_extended_2021-10-03.w2v.wv.vectors.npy`
+
+Keep all three files in the same directory.
+
+Configure the embeddings path:
+
+```bash
+export GENE_EMBEDDINGS_PATH=/absolute/path/to/gene2vec_w5_v300_tf24_annotation_extended_2021-10-03.w2v
+```
+
+The SHA-256 checksums of the original files used in our experiments
+are provided in `models/GENE2VEC_SHA256SUMS`.
+
+To verify the downloaded embeddings, run the following from the
+repository root:
+
+```bash
+REPO_DIR="$(pwd)"
+(
+    cd "$(dirname "$GENE_EMBEDDINGS_PATH")"
+    sha256sum -c "$REPO_DIR/models/GENE2VEC_SHA256SUMS"
+)
+```
+
 ## Data Availability
 
 The datasets used in this study are available on Zenodo.
@@ -101,6 +139,7 @@ with the updated benchmark results.
 The evaluation code reports:
 
 - Accuracy
+- Loss
 - Precision
 - Recall
 - F1 score
@@ -108,6 +147,93 @@ The evaluation code reports:
 - Area under the precision-recall curve (AUPRC)
 
 It also generates ROC curves, precision-recall curves, prediction histograms, and confusion matrices.
+
+## Reproducing the Transformer Benchmark Results
+
+The pretrained and fine-tuned transformer checkpoints are available
+in the `models/` directory.
+
+| Checkpoint | Training |
+| --- | --- |
+| `transformer_random_insertion.pt` | Random gene insertion |
+| `transformer_malicious_insertion_finetuned.pt` | Random gene insertion followed by fine-tuning on malicious gene insertion |
+
+Verify checkpoint integrity:
+
+```bash
+(cd models && sha256sum -c SHA256SUMS)
+```
+
+Download the two test datasets from Version 2 of the dataset record
+and configure their location:
+
+```bash
+DATA_DIR=/path/to/datasets
+```
+
+After configuring `GENE_EMBEDDINGS_PATH`, use the following commands
+to reproduce the transformer evaluations.
+
+### Pretrained transformer on random insertions
+
+```bash
+python run.py --evaluate --device cuda \
+    --checkpoint models/transformer_random_insertion.pt \
+    --test-data "$DATA_DIR/random_insertion_test.tsv" \
+    --embeddings "$GENE_EMBEDDINGS_PATH" \
+    --output-dir results/pretrained_on_random \
+    --batch-size 30 --num-workers 0
+```
+
+### Pretrained transformer on malicious insertions
+
+```bash
+python run.py --evaluate --device cuda \
+    --checkpoint models/transformer_random_insertion.pt \
+    --test-data "$DATA_DIR/malicious_insertion_test.tsv" \
+    --embeddings "$GENE_EMBEDDINGS_PATH" \
+    --output-dir results/pretrained_on_malicious \
+    --batch-size 30 --num-workers 0
+```
+
+### Fine-tuned transformer on random insertions
+
+```bash
+python run.py --evaluate --device cuda \
+    --checkpoint models/transformer_malicious_insertion_finetuned.pt \
+    --test-data "$DATA_DIR/random_insertion_test.tsv" \
+    --embeddings "$GENE_EMBEDDINGS_PATH" \
+    --output-dir results/finetuned_on_random \
+    --batch-size 30 --num-workers 0
+```
+
+### Fine-tuned transformer on malicious insertions
+
+```bash
+python run.py --evaluate --device cuda \
+    --checkpoint models/transformer_malicious_insertion_finetuned.pt \
+    --test-data "$DATA_DIR/malicious_insertion_test.tsv" \
+    --embeddings "$GENE_EMBEDDINGS_PATH" \
+    --output-dir results/finetuned_on_malicious \
+    --batch-size 30 --num-workers 0
+```
+
+### Expected Results
+
+All four evaluations were reproduced using the published checkpoints
+and command-line evaluation interface, matching all seven original
+evaluation metrics exactly in the verified CUDA environment.
+
+| Model | Test dataset | Accuracy | F1 | AUROC | AUPRC |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Pretrained | Random | 0.7984 | 0.8260 | 0.8900 | 0.9211 |
+| Pretrained | Malicious | 0.7817 | 0.8192 | 0.8755 | 0.9208 |
+| Fine-tuned | Random | 0.7077 | 0.7105 | 0.8190 | 0.8683 |
+| Fine-tuned | Malicious | 0.8542 | 0.8813 | 0.9311 | 0.9564 |
+
+All evaluations use a classification threshold of 0.5.
+Minor numerical differences may occur across different hardware
+and software environments.
 
 ## Repository Structure
 
@@ -118,7 +244,11 @@ It also generates ROC curves, precision-recall curves, prediction histograms, an
 | `classification_nn_genetic_editing_detection.py` | Fully connected baseline and shared evaluation functions |
 | `genomic_transformer_genetic_editing_detection.py` | Transformer architecture and training pipeline |
 | `genomic_transformer_evaluations_genetic_editing_detection.py` | Transformer evaluation |
-| `run.py` | Software installation verification |
+| `run.py` | Command-line interface for installation checks, integration tests and model evaluation |
+| `checkpoint_io.py` | Portable checkpoint loading and saving |
+| `evaluation_runner.py` | Evaluation of pretrained transformer checkpoints |
+| `models/` | Published transformer checkpoints and checksum manifests |
+| `tests/integration/` | End-to-end workflow tests |
 | `environment.yml` | Conda environment specification |
 | `tests/test_imports.py` | Runtime module import tests |
 | `tests/test_configuration.py` | Path configuration tests |
